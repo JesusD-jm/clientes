@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Listado de Clientes</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+
+
+
+
+    
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+
+
+
+
+
+
+</head>
+
+<body class="bg-light">
+
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+        <div class="container-fluid">
+
+            <a class="navbar-brand" href="/">BLACK BOUTIQUE</a>
+
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#menu">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+
+            <div class="collapse navbar-collapse" id="menu">
+               
+            </div>
+
+        </div>
+    </nav>
+
+    <div class="container py-4">
+
+        <h2 class="text-center mb-4">Listado de Clientes</h2>
+
+        <button class="btn btn-success mb-3" data-bs-toggle="modal" data-bs-target="#modalAgregar">
+            Agregar Cliente
+        </button>
+
+        {% with messages = get_flashed_messages() %}
+          {% if messages %}
+            <div class="alert alert-info">{{ messages[0] }}</div>
+          {% endif %}
+        {% endwith %}
+
+        <table class="table table-bordered table-striped">
+            <thead class="table-dark">
+                <tr>
+                    <th>ID</th>
+                    <th>Cédula</th>
+                    <th>Nombre Completo</th>
+                    <th>Dirección</th>
+                    <th>Teléfono</th>
+                    <th>Acciones</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for c in clientes %}
+                <tr>
+                    <td>{{ c.id_cliente }}</td>
+                    <td>{{ c.cedula }}</td>
+                    <td>{{ c.nombre_completo }}</td>
+                    <td>{{ c.direccion }}</td>
+                    <td>{{ c.telefono }}</td>
+
+                    <td>
+                        <button class="btn btn-warning btn-sm"
+                                data-bs-toggle="modal"
+                                data-bs-target="#modalEditar"
+                                data-id="{{ c.id_cliente }}"
+                                data-cedula="{{ c.cedula }}"
+                                data-nombre_completo="{{ c.nombre_completo }}"
+                                data-direccion="{{ c.direccion }}"
+                                data-telefono="{{ c.telefono }}">
+                            Editar
+                        </button>
+
+                        <button class="btn btn-danger btn-sm"
+                                data-bs-toggle="modal"
+                                data-bs-target="#modalEliminar"
+                                data-id="{{ c.id_cliente }}">
+                            Eliminar
+                        </button>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+
+    </div>
+
+    <div class="modal fade" id="modalAgregar">
+        <div class="modal-dialog">
+            <form class="modal-content" action="/crear_cliente" method="POST">
+
+                <div class="modal-header bg-success text-white">
+                    <h5 class="modal-title">Agregar Cliente</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+
+                <div class="modal-body">
+
+                    <label>Cédula</label>
+                    <input type="text" name="cedula" class="form-control" required>
+
+                    <label class="mt-2">Nombre Completo</label>
+                    <input type="text" name="nombre_completo" class="form-control" required>
+
+                    <label class="mt-2">Dirección</label>
+                    <input type="text" name="direccion" class="form-control">
+
+                    <label class="mt-2">Teléfono</label>
+                    <input type="text" name="telefono" class="form-control">
+
+                </div>
+
+                <div class="modal-footer">
+                    <button class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                    <button class="btn btn-success">Guardar</button>
+                </div>
+
+            </form>
+        </div>
+    </div>
+
+
+    <div class="modal fade" id="modalEditar">
+        <div class="modal-dialog">
+            <form class="modal-content" id="formEditar" method="POST">
+
+                <div class="modal-header bg-warning">
+                    <h5 class="modal-title">Editar Cliente</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+
+                <div class="modal-body">
+
+                    <label>Cédula</label>
+                    <input type="text" name="cedula" id="edit-cedula" class="form-control" required>
+
+                    <label class="mt-2">Nombre Completo</label>
+                    <input type="text" name="nombre_completo" id="edit-nombre_completo" class="form-control">
+
+                    <label class="mt-2">Dirección</label>
+                    <input type="text" name="direccion" id="edit-direccion" class="form-control">
+
+                    <label class="mt-2">Teléfono</label>
+                    <input type="text" name="telefono" id="edit-telefono" class="form-control">
+
+                </div>
+
+                <div class="modal-footer">
+                    <button class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                    <button class="btn btn-warning">Actualizar</button>
+                </div>
+
+            </form>
+        </div>
+    </div>
+
+
+    <div class="modal fade" id="modalEliminar">
+        <div class="modal-dialog">
+            <form class="modal-content" id="formEliminar" method="POST">
+
+                <div class="modal-header bg-danger text-white">
+                    <h5 class="modal-title">Eliminar Cliente</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+
+                <div class="modal-body">
+                    <p>¿Seguro que deseas eliminar este cliente?</p>
+                </div>
+
+                <div class="modal-footer">
+                    <button class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                    <button class="btn btn-danger">Eliminar</button>
+                </div>
+
+            </form>
+        </div>
+    </div>
+
+
+    <script>
+        // Modal Editar
+        const modalEditar = document.getElementById("modalEditar");
+        modalEditar.addEventListener("show.bs.modal", event => {
+
+            let button = event.relatedTarget;
+            let id = button.getAttribute("data-id");
+
+            document.getElementById("formEditar").action = "/actualizar_cliente/" + id;
+
+            document.getElementById("edit-cedula").value = button.getAttribute("data-cedula");
+            document.getElementById("edit-nombre_completo").value = button.getAttribute("data-nombre_completo");
+            document.getElementById("edit-direccion").value = button.getAttribute("data-direccion");
+            document.getElementById("edit-telefono").value = button.getAttribute("data-telefono");
+        });
+
+        // Modal Eliminar
+        const modalEliminar = document.getElementById("modalEliminar");
+        modalEliminar.addEventListener("show.bs.modal", event => {
+            let id = event.relatedTarget.getAttribute("data-id");
+            document.getElementById("formEliminar").action = "/eliminar_cliente/" + id;
+        });
+    </script>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+</body>
+</html>
